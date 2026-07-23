@@ -34,6 +34,7 @@ export const useSpellAbilitiesItemsStore = defineStore('spellAbilitiesItems', {
     },
     async fetchByCharacterId(characterId) {
       this.loading = true
+      this.currentSpellAbilitiesItems = null
       try {
         const response = await spellAbilitiesItemsApi.getByCharacterId(characterId)
         this.currentSpellAbilitiesItems = response.data
@@ -48,6 +49,7 @@ export const useSpellAbilitiesItemsStore = defineStore('spellAbilitiesItems', {
       try {
         const response = await spellAbilitiesItemsApi.create(data)
         this.spellAbilitiesItemsList.push(response.data)
+        this.currentSpellAbilitiesItems = response.data
         return response.data
       } catch (error) {
         this.error = error.message
