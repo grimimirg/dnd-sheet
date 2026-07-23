@@ -27,9 +27,24 @@
         </div>
       </div>
 
-      <div class="cards-grid" v-if="items.length > 0">
+      <div class="filter-bar">
+        <div class="filter-input-wrapper">
+          <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            v-model="filterText"
+            class="filter-input"
+            type="text"
+            placeholder="Filter by name or description..."
+          />
+          <button v-if="filterText" @click="filterText = ''" class="filter-clear-btn" title="Clear filter">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="cards-grid" v-if="filteredItems.length > 0">
         <div
-          v-for="item in items"
+          v-for="item in filteredItems"
           :key="item.id"
           class="collection-card"
           :class="{ 'card-used': item.isUsed }"
@@ -72,7 +87,8 @@
       </div>
 
       <div class="no-items" v-else-if="!showAddForm">
-        <p>No items yet. Click "Add Item" to add your first one.</p>
+        <p v-if="filterDebounced">No items match "{{ filterDebounced }}".</p>
+        <p v-else>No items yet. Click "Add Item" to add your first one.</p>
       </div>
     </div>
 
@@ -83,7 +99,7 @@
 </template>
 
 <script>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useSpellAbilitiesItemsStore } from '../stores/spellAbilitiesItems.store'
 
 export default {
@@ -92,6 +108,23 @@ export default {
     const store = useSpellAbilitiesItemsStore()
     const spellAbilitiesItems = computed(() => store.currentSpellAbilitiesItems)
     const items = computed(() => spellAbilitiesItems.value?.items || [])
+
+    const filterText = ref('')
+    const filterDebounced = ref('')
+    let filterTimer = null
+    watch(filterText, (val) => {
+      clearTimeout(filterTimer)
+      filterTimer = setTimeout(() => { filterDebounced.value = val }, 1000)
+    })
+
+    const filteredItems = computed(() => {
+      const q = filterDebounced.value.trim().toLowerCase()
+      if (!q) return items.value
+      return items.value.filter(i =>
+        (i.name || '').toLowerCase().includes(q) ||
+        (i.description || '').toLowerCase().includes(q)
+      )
+    })
 
     const showAddForm = ref(false)
     const editingId = ref(null)
@@ -152,6 +185,9 @@ export default {
     return {
       spellAbilitiesItems,
       items,
+      filterText,
+      filterDebounced,
+      filteredItems,
       showAddForm,
       editingId,
       addError,

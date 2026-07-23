@@ -140,6 +140,16 @@ const characterSpellAbilitiesItemsCrud = {
     return await db.run('DELETE FROM spells WHERE fkCharacterSpellAbilitiesItemsId = ?', [parentId]);
   },
 
+  /**
+   * Restore all used spells by parent ID
+   * @param parentId
+   * @returns {Promise<*>}
+   */
+  restoreSpellsByParentId: async (parentId) => {
+    await db.run('UPDATE spells SET isUsed = 0 WHERE fkCharacterSpellAbilitiesItemsId = ?', [parentId]);
+    return await db.all('SELECT * FROM spells WHERE fkCharacterSpellAbilitiesItemsId = ?', [parentId]);
+  },
+
   // Items CRUD
   /**
    * Find all items by parent ID

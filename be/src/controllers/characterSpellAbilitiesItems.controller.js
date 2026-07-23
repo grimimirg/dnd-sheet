@@ -156,6 +156,17 @@ const characterSpellAbilitiesItemsController = {
     }
   },
 
+  restoreSpells: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const spells = await characterSpellAbilitiesItemsService.restoreSpells(id);
+      res.json(spells);
+    } catch (error) {
+      if (error.message === 'Character spell abilities and items not found') return res.status(404).json({ error: error.message });
+      res.status(500).json({ error: error.message });
+    }
+  },
+
   // ─── Item endpoints ─────────────────────────────────────────────────────────
 
   createItem: async (req, res) => {

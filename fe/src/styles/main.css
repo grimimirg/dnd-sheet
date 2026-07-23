@@ -768,6 +768,35 @@ h1, h2, h3, h4, h5, h6 {
   height: 14px;
 }
 
+.rest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.1rem;
+  background: linear-gradient(135deg, #3a4a6b 0%, #2a3550 100%);
+  border: 1px solid #5a6e9a;
+  border-radius: var(--radius-sm);
+  color: #c8d8f5;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+  box-shadow: 0 2px 8px rgba(58, 74, 107, 0.35);
+}
+
+.rest-btn:hover {
+  background: linear-gradient(135deg, #4a5e8a 0%, #3a4a6b 100%);
+  box-shadow: 0 4px 12px rgba(58, 74, 107, 0.5);
+  transform: translateY(-1px);
+}
+
+.rest-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* ─── Add / Edit Form Card ─── */
 .add-form-card {
   background-color: var(--bg-secondary);
@@ -889,6 +918,72 @@ select.form-input {
   display: flex;
   gap: 0.5rem;
   margin-top: 1rem;
+}
+
+/* ─── Filter Bar ─── */
+.filter-bar {
+  margin-bottom: 1rem;
+}
+
+.filter-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.filter-icon {
+  position: absolute;
+  left: 0.65rem;
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted, #9a8c6a);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.filter-input {
+  width: 100%;
+  padding: 0.45rem 2.2rem 0.45rem 2.2rem;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.filter-input:focus {
+  border-color: var(--gold-2);
+  box-shadow: 0 0 6px var(--gold-glow);
+}
+
+.filter-clear-btn {
+  position: absolute;
+  right: 0.4rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted, #9a8c6a);
+  border-radius: var(--radius-sm);
+  transition: color var(--transition);
+}
+
+.filter-clear-btn:hover {
+  color: var(--text-primary);
+}
+
+.filter-clear-btn svg {
+  width: 13px;
+  height: 13px;
+  display: block;
 }
 
 /* ─── Collection Cards Grid ─── */

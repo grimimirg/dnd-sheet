@@ -10,6 +10,7 @@ router.post('/spells', characterSpellAbilitiesItemsController.createSpell);
 router.put('/spells/:id', characterSpellAbilitiesItemsController.updateSpell);
 router.delete('/spells/:id', characterSpellAbilitiesItemsController.deleteSpell);
 router.patch('/spells/:id/use', characterSpellAbilitiesItemsController.useSpell);
+router.patch('/:id/spells/restore', characterSpellAbilitiesItemsController.restoreSpells);
 
 // ─── Item routes ─────────────────────────────────────────────────────────────
 router.post('/items', characterSpellAbilitiesItemsController.createItem);

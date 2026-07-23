@@ -192,6 +192,17 @@ const characterSpellAbilitiesItemsService = {
   },
 
   /**
+   * Restore all used spells by parent ID
+   * @param characterSpellAbilitiesItemsId
+   * @returns {Promise<*>}
+   */
+  restoreSpells: async (characterSpellAbilitiesItemsId) => {
+    const existing = await characterSpellAbilitiesItemsCrud.findById(characterSpellAbilitiesItemsId);
+    if (!existing) throw new Error('Character spell abilities and items not found');
+    return await characterSpellAbilitiesItemsCrud.restoreSpellsByParentId(characterSpellAbilitiesItemsId);
+  },
+
+  /**
    * Create a single item linked to a parent record
    * @param {number} characterSpellAbilitiesItemsId - Parent record ID
    * @param {Object} data - Item data (name, description)

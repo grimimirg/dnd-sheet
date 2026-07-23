@@ -3,6 +3,9 @@
     <div class="collection-container" v-if="spellAbilitiesItems">
       <div class="collection-header">
         <h2>Spells</h2>
+        <button @click="onRestore" class="rest-btn icon-btn" title="Long Rest – restore all spells">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <button @click="toggleAddForm" class="add-btn icon-btn" title="Add Spell">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
@@ -47,9 +50,24 @@
         </div>
       </div>
 
-      <div class="cards-grid" v-if="spells.length > 0">
+      <div class="filter-bar">
+        <div class="filter-input-wrapper">
+          <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            v-model="filterText"
+            class="filter-input"
+            type="text"
+            placeholder="Filter by name or description..."
+          />
+          <button v-if="filterText" @click="filterText = ''" class="filter-clear-btn" title="Clear filter">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="cards-grid" v-if="filteredSpells.length > 0">
         <div
-          v-for="spell in spells"
+          v-for="spell in filteredSpells"
           :key="spell.id"
           class="collection-card"
           :class="{ 'card-used': spell.isUsed }"
@@ -120,7 +138,8 @@
       </div>
 
       <div class="no-items" v-else-if="!showAddForm">
-        <p>No spells yet. Click "Add Spell" to add your first one.</p>
+        <p v-if="filterDebounced">No spells match "{{ filterDebounced }}".</p>
+        <p v-else>No spells yet. Click "Add Spell" to add your first one.</p>
       </div>
     </div>
 
@@ -131,7 +150,7 @@
 </template>
 
 <script>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useSpellAbilitiesItemsStore } from '../stores/spellAbilitiesItems.store'
 
 export default {
@@ -140,6 +159,23 @@ export default {
     const store = useSpellAbilitiesItemsStore()
     const spellAbilitiesItems = computed(() => store.currentSpellAbilitiesItems)
     const spells = computed(() => spellAbilitiesItems.value?.spells || [])
+
+    const filterText = ref('')
+    const filterDebounced = ref('')
+    let filterTimer = null
+    watch(filterText, (val) => {
+      clearTimeout(filterTimer)
+      filterTimer = setTimeout(() => { filterDebounced.value = val }, 1000)
+    })
+
+    const filteredSpells = computed(() => {
+      const q = filterDebounced.value.trim().toLowerCase()
+      if (!q) return spells.value
+      return spells.value.filter(s =>
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.description || '').toLowerCase().includes(q)
+      )
+    })
 
     const showAddForm = ref(false)
     const editingId = ref(null)
@@ -199,6 +235,8 @@ export default {
       editingId.value = null
     }
 
+    const onRestore = async () => { await store.restoreSpells(spellAbilitiesItems.value.id) }
+
     const onUse = async (id) => { await store.useSpell(id) }
 
     const onDelete = async (id) => { await store.deleteSpell(id) }
@@ -206,6 +244,9 @@ export default {
     return {
       spellAbilitiesItems,
       spells,
+      filterText,
+      filterDebounced,
+      filteredSpells,
       showAddForm,
       editingId,
       addError,
@@ -218,6 +259,7 @@ export default {
       startEdit,
       cancelEdit,
       submitEdit,
+      onRestore,
       onUse,
       onDelete
     }

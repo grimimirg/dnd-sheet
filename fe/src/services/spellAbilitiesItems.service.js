@@ -19,6 +19,7 @@ export const spellAbilitiesItemsApi = {
   updateSpell: (id, data) => api.put(`/character-spell-abilities-and-items/spells/${id}`, data),
   deleteSpell: (id) => api.delete(`/character-spell-abilities-and-items/spells/${id}`),
   useSpell: (id) => api.patch(`/character-spell-abilities-and-items/spells/${id}/use`),
+  restoreSpells: (characterSpellAbilitiesItemsId) => api.patch(`/character-spell-abilities-and-items/${characterSpellAbilitiesItemsId}/spells/restore`),
 
   createItem: (data) => api.post('/character-spell-abilities-and-items/items', data),
   updateItem: (id, data) => api.put(`/character-spell-abilities-and-items/items/${id}`, data),

@@ -1,6 +1,6 @@
-import { defineStore } from 'pinia'
-import { spellAbilitiesItemsApi } from '../services/spellAbilitiesItems.service'
-import { useCharacterStore } from './character.store'
+import {defineStore} from 'pinia'
+import {spellAbilitiesItemsApi} from '../services/spellAbilitiesItems.service'
+import {useCharacterStore} from './character.store'
 
 export const useSpellAbilitiesItemsStore = defineStore('spellAbilitiesItems', {
   state: () => ({
@@ -148,6 +148,18 @@ export const useSpellAbilitiesItemsStore = defineStore('spellAbilitiesItems', {
           if (idx !== -1) this.currentSpellAbilitiesItems.spells[idx] = response.data
         }
         return response.data
+      } catch (error) {
+        this.error = error.message
+        throw error
+      }
+    },
+
+    async restoreSpells(characterSpellAbilitiesItemsId) {
+      try {
+        const response = await spellAbilitiesItemsApi.restoreSpells(characterSpellAbilitiesItemsId)
+        if (this.currentSpellAbilitiesItems) {
+          this.currentSpellAbilitiesItems.spells = response.data
+        }
       } catch (error) {
         this.error = error.message
         throw error
